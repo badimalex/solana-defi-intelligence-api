@@ -1,0 +1,3 @@
+# Solana DeFi Intelligence API
+
+Solana DeFi Intelligence API is a paid price data service for the Solana ecosystem that uses the x402 payment protocol and a prepaid credit system. Its target customers are blockchain application developers who require access to external price data. The current prototype provides demonstration SOL price data at a cost of 0.001 USDC per request. Users can also purchase 10 prepaid credits for 0.10 USDC through the `top_up()` mechanism. Credit balances are stored on-chain, and the `spend()` instruction allows users to spend their credits. The project is built using Solana, Rust, Anchor, TypeScript, Express, and x402.

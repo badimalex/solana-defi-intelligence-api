@@ -1,6 +1,6 @@
 import { createKeyPairFromBytes, createKeyPairSignerFromBytes } from "@solana/kit";
 import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
-import { DEVNET_RPC_URL, ExactSvmScheme} from "@x402/svm";
+import { DEVNET_RPC_URL, ExactSvmScheme } from "@x402/svm";
 
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -8,7 +8,16 @@ import { homedir } from "node:os";
 const DEVNET = "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1";
 const USDC_MINT = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
 const SELLER = "2NP3pUFr2sgWuG5uUiCG6f7PMq96eAXaoHwKUL7LTtQ3";
-const MAX_PAYMENT = 1000n;
+
+const mode = process.argv[2] ?? "price";
+
+if (mode !== "price" && mode !== "topup") {
+    throw new Error("Usage: price or topup");
+}
+
+const MAX_PAYMENT =
+    mode === "topup" ? 100_000n : 1_000n;
+
 
 const keypairPath = `${homedir()}/.config/solana/encode-bootcamp/buyer.json`;
 
@@ -24,12 +33,12 @@ const signer = await createKeyPairSignerFromBytes(
 
 console.log("buyer: ", signer.address);
 
-const client  = new x402Client();
+const client = new x402Client();
 
-client.registerPolicy((_, requirements) => 
+client.registerPolicy((_, requirements) =>
     requirements.filter(({
         network, asset, amount, payTo
-    }) => 
+    }) =>
         network == DEVNET &&
         asset == USDC_MINT &&
         payTo == SELLER &&
@@ -46,7 +55,10 @@ client.register(
 const payFetch = wrapFetchWithPayment(fetch, client);
 
 const response = await payFetch(
-    "http://127.0.0.1:4021/price"
+    `http://localhost:4021/${mode}`,
+    {
+        method: mode === "topup" ? "POST" : "GET",
+    }
 );
 
 console.log("http status: ", response.status);
